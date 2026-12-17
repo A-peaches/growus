@@ -71,11 +71,13 @@ addEventListener('scroll',()=>{ scrollTo(0,0); box.scrollTop=box.scrollLeft=0; }
 for(const t of ['contextmenu','gesturestart']) addEventListener(t,e=>e.preventDefault());
 window.growAsk=(title,value,n,done)=>{
   asking=done; max=n; document.querySelector('#ask label').textContent=title; $('word').value=value; $('ask').hidden=false;
-  if(touch){ typed=[...value]; page='ko'; shift=false; keys(); } else $('word').focus();
+  if(touch){ typed=[...value]; page='ko'; shift=false; keys(); $('word').blur(); } else $('word').focus();
 };
 function end(v){ if(!asking) return; const d=asking; asking=null; $('word').blur(); $('ask').hidden=true; d(v); canvas.focus(); setTimeout(fit,400); }
 document.querySelector('#ask form').addEventListener('submit',e=>{e.preventDefault(); end([...$('word').value.trim()].slice(0,max).join(''));});
 $('no').addEventListener('click',()=>end(null));
+// 휴대폰에서는 글 칸을 눌러도 폰 자판이 뜨지 않게 한다 (게임 안 자판만 쓴다)
+if(touch){ const w=$('word'); w.readOnly=true; w.setAttribute('inputmode','none'); w.tabIndex=-1; w.addEventListener('focus',()=>w.blur()); }
 
 // ── 게임 안 자판: 휴대폰 자판은 폰 방향을 따라 세로로 나와서, 게임과 같은 방향으로 눕는 자판을 직접 그린다 ──
 const CHO=[...'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'], JUNG=[...'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ'], JONG=['',...'ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ'];
@@ -133,7 +135,7 @@ logo.onload=()=>{
     if(!still) requestAnimationFrame(wave);
   })();
 };
-const engine=new Engine({"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":6061224,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,onProgress:(a,b)=>{ if(b>0) document.querySelector('#bar i').style.width=Math.min(100,a/b*100)+'%'; }});
+const engine=new Engine({"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":6073752,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,onProgress:(a,b)=>{ if(b>0) document.querySelector('#bar i').style.width=Math.min(100,a/b*100)+'%'; }});
 let ready=false;
 // 게임 자료는 json 안에 글자(base64)로 들어 있다
 const data=fetch('game.json').then(r=>{ if(!r.ok) throw Error('game.json '+r.status); return r.json(); }).then(([d])=>{
