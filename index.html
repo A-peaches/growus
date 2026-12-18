@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Grow Us 맛보기</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#3c2044">
+<meta name="apple-mobile-web-app-title" content="그로우어스">
 <meta name="robots" content="noindex">
 <meta name="claude:search" content="Grow Us, a Korean pixel-art farming life game playable in the browser. The player walks a star path as a small light, meets three souls, picks their most disliked vegetable at a trial, makes a character, learns to grow vegetables on the parents' farm, cooks soup, then moves to an overgrown farm of their own and names the village. Warm sunset colours, landscape screen, touch or mouse.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.39.5/dist/galmuri.css">
@@ -137,7 +142,7 @@ logo.onload=()=>{
     if(!still) requestAnimationFrame(wave);
   })();
 };
-const engine=new Engine({"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":6404012,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,onProgress:(a,b)=>{ if(b>0) document.querySelector('#bar i').style.width=Math.min(100,a/b*100)+'%'; }});
+const engine=new Engine({"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":6983116,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,onProgress:(a,b)=>{ if(b>0) document.querySelector('#bar i').style.width=Math.min(100,a/b*100)+'%'; }});
 let ready=false;
 // 게임 자료는 json 안에 글자(base64)로 들어 있다
 const data=fetch('game.json').then(r=>{ if(!r.ok) throw Error('game.json '+r.status); return r.json(); }).then(([d])=>{
