@@ -47,7 +47,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #e07858;outline-offse
 <body>
 <div id="box">
 <canvas id="canvas" tabindex="0">이 브라우저에서는 게임을 열 수 없어요.</canvas>
-<div id="load"><p id="ver">버전 0.46 · 12.19 13:13</p><canvas id="flag" width="640" height="100" role="img" aria-label="Grow Us"></canvas><div id="panel"><p id="msg">농장 문을 여는 중...</p><div id="bar"><i></i></div><button id="go" hidden>화면을 톡 눌러 주세요</button></div></div>
+<div id="load"><p id="ver">버전 0.47 · 12.19 13:39</p><canvas id="flag" width="640" height="100" role="img" aria-label="Grow Us"></canvas><div id="panel"><p id="msg">농장 문을 여는 중...</p><div id="bar"><i></i></div><button id="go" hidden>화면을 톡 눌러 주세요</button></div></div>
 <button id="news" type="button" hidden>새 버전이 나왔어요! 톡 눌러 새로 열기</button>
 <div id="ask" hidden><form><label for="word"></label><input id="word" autocomplete="off" enterkeyhint="done"><div><button type="button" id="no">취소</button><button>확인</button></div><div id="keys" hidden></div></form></div>
 </div>
@@ -145,19 +145,28 @@ logo.onload=()=>{
     if(!still) requestAnimationFrame(wave);
   })();
 };
-const engine=new Engine({"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":17487396,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,onProgress:(a,b)=>{ if(b>0) document.querySelector('#bar i').style.width=Math.min(100,a/b*100)+'%'; }});
+const engine=new Engine({"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":17525916,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,onProgress:(a,b)=>{ if(b>0) document.querySelector('#bar i').style.width=Math.min(100,a/b*100)+'%'; }});
 let ready=false;
 // 게임 자료는 json 안에 글자(base64)로 들어 있다
-const data=fetch('game.json',{cache:'no-cache'}).then(r=>{ if(!r.ok) throw Error('game.json '+r.status); return r.json(); }).then(([d])=>{
-  const t=atob(d.pck), b=new Uint8Array(t.length); for(let i=0;i<t.length;i++) b[i]=t.charCodeAt(i);
-  return engine.preloadFile(b.buffer,'index.pck');
-});
+// 끝까지 다 받았는지 크기를 확인하고, 모자라면 두 번까지 다시 받는다. 다 받기 전에는 게임에 못 들어간다
+const SIZE=+'17525916';
+async function pack(){
+  for(let n=0;;n++){
+    try{
+      const r=await fetch('game.json',{cache:n?'reload':'no-cache'}); if(!r.ok) throw Error('game.json '+r.status);
+      const t=atob((await r.json())[0].pck), b=new Uint8Array(t.length); for(let i=0;i<t.length;i++) b[i]=t.charCodeAt(i);
+      if(SIZE&&b.length!==SIZE) throw Error('다 받지 못했어요 '+b.length+'/'+SIZE);
+      return b.buffer;
+    }catch(e){ if(n>1) throw e; $('msg').textContent='덜 받은 것이 있어서 다시 받는 중...'; await new Promise(k=>setTimeout(k,800)); }
+  }
+}
+const data=pack().then(b=>engine.preloadFile(b,'index.pck'));
 Promise.all([engine.init('index'),data]).then(()=>engine.start({args:['--main-pack','index.pck'],canvas})).then(()=>{
-  ready=true; $('msg').hidden=true; $('bar').hidden=true; $('go').hidden=false; $('load').style.background='none'; $('flag').hidden=true; fit();   // 이제 뒤에서 움직이는 진짜 첫 화면이 보인다
+  ready=true; $('ver').hidden=true; $('msg').hidden=true; $('bar').hidden=true; $('go').hidden=false; $('load').style.background='none'; $('flag').hidden=true; fit();   // 이제 뒤에서 움직이는 진짜 첫 화면이 보인다
   if(sounds.length&&sounds.every(c=>c.state==='running')) enter();     // 소리가 이미 허락된 브라우저는 바로 들어간다
 }).catch(fail);
 // 새 버전이 올라왔는지 본다: 열 때, 다른 앱에 갔다 돌아올 때, 10분마다. 아직 시작 전이면 바로 새로 열고, 하는 중이면 단추로 알려 준다
-const VER='0.46 · 12.19 13:13';
+const VER='0.47 · 12.19 13:39';
 async function fresh(){
   try{
     const r=await fetch('version.json',{cache:'no-store'}); if(!r.ok) return;
