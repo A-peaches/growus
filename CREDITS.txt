@@ -2,4 +2,5 @@ Grow Us - 쓰인 것들
 글꼴: Galmuri (OFL 1.1, fonts/Galmuri_LICENSE.txt), 제목 Caveat Brush (OFL 1.1, tools/fonts/CaveatBrush_OFL.txt)
 피아노 소리: Salamander Grand Piano V2, Alexander Holm, CC BY 3.0 (http://creativecommons.org/licenses/by/3.0/), 녹음을 조금 부드럽게 바꿔서 사용
 음악: Grow Us용으로 새로 쓴 곡 (tools/make_music.py)
+유나의 노래 목소리: Kokoro-82M, hexgrad, Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0), 읽은 목소리를 노래로 바꿔서 사용
 게임 엔진: Godot Engine (MIT)
