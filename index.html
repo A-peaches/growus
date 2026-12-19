@@ -26,6 +26,8 @@ html,body{margin:0;position:fixed;inset:0;overflow:hidden;background:#3c2044;col
 button{font:inherit;font-weight:bold;min-height:52px;padding:8px 24px;color:#744438;background:#f8e4bc;border:3px solid #8c5840;border-bottom:7px solid #5c3830;border-radius:8px;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:3px solid #e07858;outline-offset:2px}
 #go{width:100%;animation:tok 1.4s ease-in-out infinite alternate}@keyframes tok{to{transform:translateY(-6px)}}@media(prefers-reduced-motion:reduce){#go{animation:none}}
+#ver{position:absolute;left:14px;top:8px;margin:0;font-size:13px;color:#8c5840}
+#news{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:4;min-height:44px;padding:4px 18px;font-size:16px;white-space:nowrap}
 [hidden]{display:none!important}
 #ask{position:absolute;inset:0;display:grid;place-items:start center;padding-top:min(12vh,90px);background:#2c1430b3;z-index:5}
 #ask form{width:min(340px,90vw);padding:18px;background:#fff0d8;border:3px solid #8c5840;border-radius:10px}
@@ -45,7 +47,8 @@ button:focus-visible,input:focus-visible{outline:3px solid #e07858;outline-offse
 <body>
 <div id="box">
 <canvas id="canvas" tabindex="0">이 브라우저에서는 게임을 열 수 없어요.</canvas>
-<div id="load"><canvas id="flag" width="640" height="100" role="img" aria-label="Grow Us"></canvas><div id="panel"><p id="msg">농장 문을 여는 중...</p><div id="bar"><i></i></div><button id="go" hidden>화면을 톡 눌러 주세요</button></div></div>
+<div id="load"><p id="ver">버전 0.46 · 12.19 13:13</p><canvas id="flag" width="640" height="100" role="img" aria-label="Grow Us"></canvas><div id="panel"><p id="msg">농장 문을 여는 중...</p><div id="bar"><i></i></div><button id="go" hidden>화면을 톡 눌러 주세요</button></div></div>
+<button id="news" type="button" hidden>새 버전이 나왔어요! 톡 눌러 새로 열기</button>
 <div id="ask" hidden><form><label for="word"></label><input id="word" autocomplete="off" enterkeyhint="done"><div><button type="button" id="no">취소</button><button>확인</button></div><div id="keys" hidden></div></form></div>
 </div>
 <script src="index.js"></script>
@@ -142,10 +145,10 @@ logo.onload=()=>{
     if(!still) requestAnimationFrame(wave);
   })();
 };
-const engine=new Engine({"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":17481892,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,onProgress:(a,b)=>{ if(b>0) document.querySelector('#bar i').style.width=Math.min(100,a/b*100)+'%'; }});
+const engine=new Engine({"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":17487396,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,onProgress:(a,b)=>{ if(b>0) document.querySelector('#bar i').style.width=Math.min(100,a/b*100)+'%'; }});
 let ready=false;
 // 게임 자료는 json 안에 글자(base64)로 들어 있다
-const data=fetch('game.json').then(r=>{ if(!r.ok) throw Error('game.json '+r.status); return r.json(); }).then(([d])=>{
+const data=fetch('game.json',{cache:'no-cache'}).then(r=>{ if(!r.ok) throw Error('game.json '+r.status); return r.json(); }).then(([d])=>{
   const t=atob(d.pck), b=new Uint8Array(t.length); for(let i=0;i<t.length;i++) b[i]=t.charCodeAt(i);
   return engine.preloadFile(b.buffer,'index.pck');
 });
@@ -153,6 +156,19 @@ Promise.all([engine.init('index'),data]).then(()=>engine.start({args:['--main-pa
   ready=true; $('msg').hidden=true; $('bar').hidden=true; $('go').hidden=false; $('load').style.background='none'; $('flag').hidden=true; fit();   // 이제 뒤에서 움직이는 진짜 첫 화면이 보인다
   if(sounds.length&&sounds.every(c=>c.state==='running')) enter();     // 소리가 이미 허락된 브라우저는 바로 들어간다
 }).catch(fail);
+// 새 버전이 올라왔는지 본다: 열 때, 다른 앱에 갔다 돌아올 때, 10분마다. 아직 시작 전이면 바로 새로 열고, 하는 중이면 단추로 알려 준다
+const VER='0.46 · 12.19 13:13';
+async function fresh(){
+  try{
+    const r=await fetch('version.json',{cache:'no-store'}); if(!r.ok) return;
+    const v=(await r.json()).v; if(!v||v===VER) return;
+    if(window.growIn){ $('news').hidden=false; clearTimeout(fresh.t); fresh.t=setTimeout(()=>$('news').hidden=true,15000); }
+    else if(sessionStorage.getItem('growTry')!==v){ sessionStorage.setItem('growTry',v); location.reload(); }
+  }catch(e){}
+}
+$('news').addEventListener('click',()=>{ $('news').disabled=true; $('news').textContent='잠깐만요...'; try{ window.growSave&&window.growSave(); }catch(e){} setTimeout(()=>location.reload(),1200); });
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden) fresh(); }); addEventListener('pageshow',e=>{ if(e.persisted) fresh(); });
+setInterval(fresh,600000); fresh();
 function enter(){ if(!ready) return; ready=false; window.growIn=true; for(const c of sounds) c.resume(); $('load').hidden=true; fit(); canvas.focus(); }
 $('load').addEventListener('click',enter);
 if(touch) addEventListener('touchend',async()=>{ try{ await document.documentElement.requestFullscreen({navigationUI:'hide'}); await screen.orientation.lock('landscape'); }catch(e){} fit(); },{once:true,capture:true});
