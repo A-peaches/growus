@@ -48,7 +48,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #e07858;outline-offse
 <body>
 <div id="box">
 <canvas id="canvas" tabindex="0">이 브라우저에서는 게임을 열 수 없어요.</canvas>
-<div id="load"><p id="ver">버전 0.61 · 12.20 15:26</p><canvas id="flag" width="640" height="100" role="img" aria-label="Grow Us"></canvas><div id="panel"><p id="msg">농장 문을 여는 중...</p><div id="bar"><i></i></div><button id="again" type="button" hidden>다시 받기</button><button id="go" hidden>화면을 톡 눌러 주세요</button></div></div>
+<div id="load"><p id="ver">버전 0.62 · 12.20 16:24</p><canvas id="flag" width="640" height="100" role="img" aria-label="Grow Us"></canvas><div id="panel"><p id="msg">농장 문을 여는 중...</p><div id="bar"><i></i></div><button id="again" type="button" hidden>다시 받기</button><button id="go" hidden>화면을 톡 눌러 주세요</button></div></div>
 <button id="news" type="button" hidden>새 버전이 나왔어요! 톡 눌러 새로 열기</button>
 <div id="ask" hidden><form><label for="word"></label><input id="word" autocomplete="off" enterkeyhint="done"><div><button type="button" id="no">취소</button><button>확인</button></div><div id="keys" hidden></div></form></div>
 </div>
@@ -147,9 +147,9 @@ logo.onload=()=>{
   })();
 };
 // 받은 만큼 막대가 찬다: 엔진(wasm)과 게임 자료 조각을 더해서
-const PARTS=[["game-0-cbe93f3471d6.json", 8388608, 11184825], ["game-1-81f2b489c1bc.json", 8388608, 11184825], ["game-2-0944f94ccb8b.json", 8388608, 11184825], ["game-3-11e6b68d9299.json", 706532, 942057]], WASM=32012415, got={}, total=WASM+PARTS.reduce((a,p)=>a+p[2],0);
+const PARTS=[["game-0-ed4257e3baa9.json", 8388608, 11184825], ["game-1-81f2b489c1bc.json", 8388608, 11184825], ["game-2-191d198c7b33.json", 8388608, 11184825], ["game-3-2510822252a0.json", 827196, 1102941]], WASM=32012415, got={}, total=WASM+PARTS.reduce((a,p)=>a+p[2],0);
 window.growBar=(k,n)=>{ got[k]=n; let a=0; for(const i in got) a+=got[i]; $('bar').firstElementChild.style.width=Math.min(100,a/total*100)+'%'; };
-const engine=new Engine({"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":25872356,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,onProgress:a=>growBar('wasm',a)});
+const engine=new Engine({"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":25993020,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,onProgress:a=>growBar('wasm',a)});
 let ready=false;
 // 게임 자료는 여러 조각으로 나뉘어 있고, 조각마다 json 안에 글자(base64)로 들어 있다
 // 조각마다 크기와 지문을 확인하고, 틀리면 두 번까지 다시 받는다. 모두 맞아야 이어 붙여서 게임에 들어간다
@@ -196,7 +196,7 @@ Promise.all([engine.init('index'),data]).then(()=>engine.start({args:['--main-pa
   if(sounds.length&&sounds.every(c=>c.state==='running')) enter();     // 소리가 이미 허락된 브라우저는 바로 들어간다
 }).catch(fail);
 // 새 버전이 올라왔는지 본다: 열 때, 다른 앱에 갔다 돌아올 때, 10분마다. 아직 시작 전이면 바로 새로 열고, 하는 중이면 단추로 알려 준다
-const VER='0.61 · 12.20 15:26';
+const VER='0.62 · 12.20 16:24';
 async function fresh(){
   try{
     const r=await fetch('version.json',{cache:'no-store'}); if(!r.ok) return;
