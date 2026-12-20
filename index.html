@@ -50,7 +50,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #e07858;outline-offse
 <body>
 <div id="box">
 <canvas id="canvas" tabindex="0">이 브라우저에서는 게임을 열 수 없어요.</canvas>
-<div id="load"><p id="ver">버전 0.67 · 12.20 22:05</p><canvas id="flag" width="640" height="100" role="img" aria-label="Grow Us"></canvas><div id="panel"><p id="msg">농장 문을 여는 중...</p><div id="bar"><i></i></div><button id="again" type="button" hidden>다시 받기</button><button id="go" hidden>화면을 톡 눌러 주세요</button></div></div>
+<div id="load"><p id="ver">버전 0.68 · 12.21 01:07</p><canvas id="flag" width="640" height="100" role="img" aria-label="Grow Us"></canvas><div id="panel"><p id="msg">농장 문을 여는 중...</p><div id="bar"><i></i></div><button id="again" type="button" hidden>다시 받기</button><button id="go" hidden>화면을 톡 눌러 주세요</button></div></div>
 <div id="upd" role="dialog" aria-modal="true" aria-labelledby="updt" hidden><div><p id="updt"></p><small id="upds"></small><button id="get" type="button">다운로드</button></div></div>
 <div id="ask" hidden><form><label for="word"></label><input id="word" autocomplete="off" enterkeyhint="done"><div><button type="button" id="no">취소</button><button>확인</button></div><div id="keys" hidden></div></form></div>
 </div>
@@ -150,7 +150,7 @@ logo.onload=()=>{
 };
 // 받은 만큼 막대가 찬다: 엔진(wasm)과 게임 자료 조각을 더해서
 // PARTS: 조각마다 [이름, 풀었을 때 크기, 막대에 쓰는 크기, 실제로 내려받는 크기]. WASM: [크기, 실제로 내려받는 크기, 지문]
-const PARTS=[["game-0-3d2f02ae6fff.json", 8388608, 11184825, 8340380], ["game-1-53da3e5131d4.json", 8388608, 11184825, 7894959], ["game-2-917aab11211c.json", 8388608, 11184825, 7965160], ["game-3-307f7bba3ec9.json", 2321016, 3094701, 2131788]], WASM=[32012415, 9564619, "ff9a6dd12862"], got={};
+const PARTS=[["game-0-edde2a0a3ee9.json", 8388608, 11184825, 8335909], ["game-1-d79d124099db.json", 8388608, 11184825, 7895284], ["game-2-46438b1e788b.json", 8388608, 11184825, 7964160], ["game-3-9d6903afe97d.json", 2404692, 3206269, 2213549]], WASM=[32012415, 9564619, "ff9a6dd12862"], got={};
 const size=k=>k==='wasm'?WASM[0]:PARTS[k][2], load=k=>k==='wasm'?WASM[1]:PARTS[k][3], mb=n=>(n/1048576).toFixed(1);
 let need=[], asked=false;                         // 이번에 내려받을 것들. 막대와 숫자는 이것만 센다
 window.growBar=(k,n)=>{
@@ -181,7 +181,7 @@ function say(html,n){
   $('updt').innerHTML=html; $('upds').textContent=(n?'약 '+mb(n)+'MB · ':'')+'Wi-Fi 권장'; $('get').disabled=false; $('get').textContent='다운로드'; $('upd').hidden=false; $('get').focus({preventScroll:true});
   return new Promise(k=>$('get').onclick=()=>{ $('upd').hidden=true; k(); });
 }
-const engine=new Engine({"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":27486840,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,onProgress:a=>growBar('wasm',a)});
+const engine=new Engine({"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":27570516,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,onProgress:a=>growBar('wasm',a)});
 // 게임 자료는 여러 조각으로 나뉘어 있고, 조각마다 json 안에 글자(base64)로 들어 있다
 // 조각마다 크기와 지문을 확인하고, 틀리면 두 번까지 다시 받는다. 모두 맞아야 이어 붙여서 게임에 들어간다
 const kept=[];
@@ -227,7 +227,7 @@ async function sure(){
     }
   }
 }
-const VER='0.67 · 12.20 22:05';
+const VER='0.68 · 12.21 01:07';
 const data=ok.then(sure).then(b=>engine.preloadFile(b,'index.pck'));
 Promise.all([ok.then(()=>engine.init('index')).then(()=>note('growWasm',WASM[2])),data]).then(()=>note('growVer',VER)).then(()=>engine.start({args:['--main-pack','index.pck'],canvas})).then(()=>{
   ready=true; $('ver').hidden=true; $('msg').hidden=true; $('bar').hidden=true; $('go').hidden=false; $('load').style.background='none'; $('flag').hidden=true; fit();   // 이제 뒤에서 움직이는 진짜 첫 화면이 보인다
