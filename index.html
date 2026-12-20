@@ -25,6 +25,7 @@ html,body{margin:0;position:fixed;inset:0;overflow:hidden;background:#3c2044;col
 #msg{margin:0 0 8px;padding:4px 10px;background:#f8e4bc;border-radius:6px;font-size:15px}
 button{font:inherit;font-weight:bold;min-height:52px;padding:8px 24px;color:#744438;background:#f8e4bc;border:3px solid #8c5840;border-bottom:7px solid #5c3830;border-radius:8px;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:3px solid #e07858;outline-offset:2px}
+#again{width:100%;margin-top:8px}
 #go{width:100%;animation:tok 1.4s ease-in-out infinite alternate}@keyframes tok{to{transform:translateY(-6px)}}@media(prefers-reduced-motion:reduce){#go{animation:none}}
 #ver{position:absolute;left:14px;top:8px;margin:0;font-size:13px;color:#8c5840}
 #news{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:4;min-height:44px;padding:4px 18px;font-size:16px;white-space:nowrap}
@@ -47,7 +48,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #e07858;outline-offse
 <body>
 <div id="box">
 <canvas id="canvas" tabindex="0">이 브라우저에서는 게임을 열 수 없어요.</canvas>
-<div id="load"><p id="ver">버전 0.60 · 12.20 11:50</p><canvas id="flag" width="640" height="100" role="img" aria-label="Grow Us"></canvas><div id="panel"><p id="msg">농장 문을 여는 중...</p><div id="bar"><i></i></div><button id="go" hidden>화면을 톡 눌러 주세요</button></div></div>
+<div id="load"><p id="ver">버전 0.61 · 12.20 15:26</p><canvas id="flag" width="640" height="100" role="img" aria-label="Grow Us"></canvas><div id="panel"><p id="msg">농장 문을 여는 중...</p><div id="bar"><i></i></div><button id="again" type="button" hidden>다시 받기</button><button id="go" hidden>화면을 톡 눌러 주세요</button></div></div>
 <button id="news" type="button" hidden>새 버전이 나왔어요! 톡 눌러 새로 열기</button>
 <div id="ask" hidden><form><label for="word"></label><input id="word" autocomplete="off" enterkeyhint="done"><div><button type="button" id="no">취소</button><button>확인</button></div><div id="keys" hidden></div></form></div>
 </div>
@@ -145,28 +146,57 @@ logo.onload=()=>{
     if(!still) requestAnimationFrame(wave);
   })();
 };
-const engine=new Engine({"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":25713904,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,onProgress:(a,b)=>{ if(b>0) document.querySelector('#bar i').style.width=Math.min(100,a/b*100)+'%'; }});
+// 받은 만큼 막대가 찬다: 엔진(wasm)과 게임 자료 조각을 더해서
+const PARTS=[["game-0-cbe93f3471d6.json", 8388608, 11184825], ["game-1-81f2b489c1bc.json", 8388608, 11184825], ["game-2-0944f94ccb8b.json", 8388608, 11184825], ["game-3-11e6b68d9299.json", 706532, 942057]], WASM=32012415, got={}, total=WASM+PARTS.reduce((a,p)=>a+p[2],0);
+window.growBar=(k,n)=>{ got[k]=n; let a=0; for(const i in got) a+=got[i]; $('bar').firstElementChild.style.width=Math.min(100,a/total*100)+'%'; };
+const engine=new Engine({"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":25872356,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,onProgress:a=>growBar('wasm',a)});
 let ready=false;
-// 게임 자료는 json 안에 글자(base64)로 들어 있다
-// 끝까지 다 받았는지 크기를 확인하고, 모자라면 두 번까지 다시 받는다. 다 받기 전에는 게임에 못 들어간다
-const SIZE=+'25713904';
-async function pack(){
+// 게임 자료는 여러 조각으로 나뉘어 있고, 조각마다 json 안에 글자(base64)로 들어 있다
+// 조각마다 크기와 지문을 확인하고, 틀리면 두 번까지 다시 받는다. 모두 맞아야 이어 붙여서 게임에 들어간다
+const kept=[];
+async function part(i){
+  if(kept[i]) return;
+  const [name,size,raw]=PARTS[i];
   for(let n=0;;n++){
     try{
-      const r=await fetch('game.json',{cache:n?'reload':'no-cache'}); if(!r.ok) throw Error('game.json '+r.status);
-      const t=atob((await r.json())[0].pck), b=new Uint8Array(t.length); for(let i=0;i<t.length;i++) b[i]=t.charCodeAt(i);
-      if(SIZE&&b.length!==SIZE) throw Error('다 받지 못했어요 '+b.length+'/'+SIZE);
-      return b.buffer;
-    }catch(e){ if(n>1) throw e; $('msg').textContent='덜 받은 것이 있어서 다시 받는 중...'; await new Promise(k=>setTimeout(k,800)); }
+      const r=await fetch(name,{cache:n?'reload':'default'}); if(!r.ok) throw Error(name+' '+r.status);
+      let text='';
+      if(r.body&&r.body.getReader){
+        const rd=r.body.getReader(), dec=new TextDecoder(); let sum=0;
+        for(;;){ const {done,value}=await rd.read(); if(done) break; text+=dec.decode(value,{stream:true}); sum+=value.length; growBar(i,Math.min(sum,raw)); }
+      }else text=await r.text();
+      const t=atob(JSON.parse(text)[0].pck), b=new Uint8Array(t.length); for(let j=0;j<t.length;j++) b[j]=t.charCodeAt(j);
+      if(b.length!==size) throw Error('다 받지 못했어요 '+b.length+'/'+size);
+      if(window.crypto&&crypto.subtle){
+        const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].map(x=>x.toString(16).padStart(2,'0')).join('');
+        if(!name.includes(h.slice(0,12))) throw Error('다른 조각이 왔어요');
+      }
+      growBar(i,raw); kept[i]=b; return;
+    }catch(e){ growBar(i,0); if(n>1) throw e; $('msg').textContent='덜 받은 것이 있어서 다시 받는 중...'; await new Promise(k=>setTimeout(k,800)); }
   }
 }
-const data=pack().then(b=>engine.preloadFile(b,'index.pck'));
+async function pack(){
+  const r=await Promise.allSettled(PARTS.map((p,i)=>part(i))), bad=r.find(x=>x.status==='rejected'); if(bad) throw bad.reason;
+  const all=new Uint8Array(PARTS.reduce((a,p)=>a+p[1],0)); let at=0;
+  for(let i=0;i<PARTS.length;i++){ all.set(kept[i],at); at+=kept[i].length; kept[i]=null; }
+  return all.buffer;
+}
+// 조각을 끝내 못 받으면 단추를 보여 준다. 받은 조각은 두고 모자란 것만 다시 받는다 (그새 새 버전이 올라왔으면 새로 연다)
+async function sure(){
+  for(;;){
+    try{ return await pack(); }catch(e){
+      console.error(e); $('msg').textContent='인터넷이 끊겨서 다 받지 못했어요.'; $('again').hidden=false;
+      await new Promise(k=>$('again').onclick=k); $('again').hidden=true; $('msg').textContent='모자란 것을 다시 받는 중...'; sessionStorage.removeItem('growTry'); await fresh();
+    }
+  }
+}
+const data=sure().then(b=>engine.preloadFile(b,'index.pck'));
 Promise.all([engine.init('index'),data]).then(()=>engine.start({args:['--main-pack','index.pck'],canvas})).then(()=>{
   ready=true; $('ver').hidden=true; $('msg').hidden=true; $('bar').hidden=true; $('go').hidden=false; $('load').style.background='none'; $('flag').hidden=true; fit();   // 이제 뒤에서 움직이는 진짜 첫 화면이 보인다
   if(sounds.length&&sounds.every(c=>c.state==='running')) enter();     // 소리가 이미 허락된 브라우저는 바로 들어간다
 }).catch(fail);
 // 새 버전이 올라왔는지 본다: 열 때, 다른 앱에 갔다 돌아올 때, 10분마다. 아직 시작 전이면 바로 새로 열고, 하는 중이면 단추로 알려 준다
-const VER='0.60 · 12.20 11:50';
+const VER='0.61 · 12.20 15:26';
 async function fresh(){
   try{
     const r=await fetch('version.json',{cache:'no-store'}); if(!r.ok) return;
