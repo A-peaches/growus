@@ -57,7 +57,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #e07858;outline-offse
 <body>
 <div id="box">
 <canvas id="canvas" tabindex="0">이 브라우저에서는 게임을 열 수 없어요.</canvas>
-<div id="load"><p id="ver">버전 0.89 · 12.26 15:56</p><canvas id="flag" width="640" height="100" role="img" aria-label="Grow Us"></canvas><div id="panel"><p id="msg">농장 문을 여는 중...</p><div id="bar"><i></i></div><button id="again" type="button" hidden>다시 받기</button><button id="go" hidden>화면을 톡 눌러 주세요</button></div></div>
+<div id="load"><p id="ver">버전 0.90 · 12.26 18:22</p><canvas id="flag" width="640" height="100" role="img" aria-label="Grow Us"></canvas><div id="panel"><p id="msg">농장 문을 여는 중...</p><div id="bar"><i></i></div><button id="again" type="button" hidden>다시 받기</button><button id="go" hidden>화면을 톡 눌러 주세요</button></div></div>
 <div id="upd" role="dialog" aria-modal="true" aria-labelledby="updt" hidden><div><p id="updt"></p><small id="upds"></small><button id="get" type="button">다운로드</button></div></div>
 <div id="io" role="dialog" aria-modal="true" aria-labelledby="iot" hidden><div><p id="iot"></p><small id="ios"></small><textarea id="iocode" spellcheck="false" autocomplete="off" aria-label="기록 코드"></textarea><input id="iofile" type="file" accept=".json,.txt,application/json,text/plain" hidden><div class="row" id="ioa"></div><div class="row" id="iob"></div></div></div>
 <div id="ask" hidden><form><label for="word"></label><input id="word" autocomplete="off" enterkeyhint="done"><div><button type="button" id="no">취소</button><button>확인</button></div><div id="keys" hidden></div></form></div>
@@ -191,7 +191,7 @@ logo.onload=()=>{
 // 받은 만큼 막대가 찬다: 엔진(wasm)과 게임 자료 조각을 더해서
 // PARTS: 조각마다 [이름, 풀었을 때 크기, 막대에 쓰는 크기, 실제로 내려받는 크기]. WASM: [크기, 실제로 내려받는 크기, 지문]
 // MUSIC: 배경 음악 조각 (PARTS와 같은 모양). 게임이 시작된 다음 뒤에서 받는다
-const PARTS=[["game-0-13eff94fc485.json", 112, 165, 62], ["game-0-a0697d30a111.json", 1602768, 2137037, 1584701], ["game-0-33984242872b.json", 1093280, 1457721, 1095192], ["game-0-d0e3ba088ea1.json", 1057888, 1410533, 1053228], ["game-0-ce59321e1601.json", 1335488, 1780665, 1320477], ["game-0-cc7887da5a21.json", 1087040, 1449401, 1082298], ["game-0-ff9078917dc9.json", 1130784, 1507725, 1005318], ["game-0-5e5bd2c82c98.json", 1240768, 1654373, 1224931], ["game-0-3073c2f0a183.json", 1220960, 1627961, 1138330], ["game-0-e9f3826ce95f.json", 1068208, 1424293, 969742], ["game-0-c47d13a0ddbc.json", 1240752, 1654349, 1127721], ["game-0-0e69cc56307b.json", 2985680, 3980921, 2556660], ["game-0-4f72bf0f8b03.json", 1056592, 1408805, 1062096], ["game-0-3808b11ad27b.json", 1145152, 1526885, 1149304], ["game-0-456a6d85ba56.json", 162880, 217189, 60179], ["game-0-fd8b255bca11.json", 477232, 636325, 244929]], MUSIC=[["game-0-77e4ff981759.json", 112, 165, 61], ["game-0-6e6e432c2743.json", 1373552, 1831417, 1259333], ["game-0-06d49fd90f90.json", 2988288, 3984397, 2757195], ["game-0-be78eb88e922.json", 1265840, 1687801, 1204375], ["game-0-d52016067c5f.json", 3886384, 5181861, 3562182], ["game-0-7065b1f596df.json", 1575360, 2100493, 1535862], ["game-0-44ae1770c906.json", 4432, 5925, 2718]], WASM=[32012415, 9564619, "ff9a6dd12862"], got={};
+const PARTS=[["game-0-46dbaa5c2923.json", 112, 165, 64], ["game-0-a0697d30a111.json", 1602768, 2137037, 1584701], ["game-0-33984242872b.json", 1093280, 1457721, 1095192], ["game-0-d0e3ba088ea1.json", 1057888, 1410533, 1053228], ["game-0-ce59321e1601.json", 1335488, 1780665, 1320477], ["game-0-cc7887da5a21.json", 1087040, 1449401, 1082298], ["game-0-ff9078917dc9.json", 1130784, 1507725, 1005318], ["game-0-5e5bd2c82c98.json", 1240768, 1654373, 1224931], ["game-0-3073c2f0a183.json", 1220960, 1627961, 1138330], ["game-0-e9f3826ce95f.json", 1068208, 1424293, 969742], ["game-0-c47d13a0ddbc.json", 1240752, 1654349, 1127721], ["game-0-6fd981be9ea4.json", 3957952, 5277285, 3021695], ["game-0-8ef48fd779b4.json", 1056704, 1408953, 1062172], ["game-0-64252fe6dfc4.json", 1145504, 1527353, 1149816], ["game-0-456a6d85ba56.json", 162880, 217189, 60179], ["game-0-59f71f038f7c.json", 477232, 636325, 244930]], MUSIC=[["game-0-77e4ff981759.json", 112, 165, 61], ["game-0-6e6e432c2743.json", 1373552, 1831417, 1259333], ["game-0-06d49fd90f90.json", 2988288, 3984397, 2757195], ["game-0-be78eb88e922.json", 1265840, 1687801, 1204375], ["game-0-d52016067c5f.json", 3886384, 5181861, 3562182], ["game-0-7065b1f596df.json", 1575360, 2100493, 1535862], ["game-0-44ae1770c906.json", 4432, 5925, 2718]], WASM=[32012415, 9564619, "ff9a6dd12862"], got={};
 const size=k=>k==='wasm'?WASM[0]:PARTS[k][2], load=k=>k==='wasm'?WASM[1]:PARTS[k][3], mb=n=>(n/1048576).toFixed(1);
 let need=[], asked=false;                         // 이번에 내려받을 것들. 막대와 숫자는 이것만 센다
 window.growBar=(k,n)=>{
@@ -223,7 +223,7 @@ function say(html,n){
   $('updt').innerHTML=html; $('upds').textContent=(n?'약 '+mb(n)+'MB · ':'')+'Wi-Fi 권장'; $('get').disabled=false; $('get').textContent='다운로드'; $('upd').hidden=false; $('get').focus({preventScroll:true});
   return new Promise(k=>$('get').onclick=()=>{ $('upd').hidden=true; k(); });
 }
-const engine=new Engine({"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":28999436,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,onProgress:a=>growBar('wasm',a)});
+const engine=new Engine({"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":29972172,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,onProgress:a=>growBar('wasm',a)});
 // 게임 자료는 여러 조각으로 나뉘어 있고, 조각마다 json 안에 글자(base64)로 들어 있다
 // 조각마다 크기와 지문을 확인하고, 틀리면 두 번까지 다시 받는다. 모두 맞아야 이어 붙여서 게임에 들어간다
 const kept=[];
@@ -273,7 +273,7 @@ async function sure(){
     }
   }
 }
-const VER='0.89 · 12.26 15:56';
+const VER='0.90 · 12.26 18:22';
 const data=ok.then(sure).then(b=>engine.preloadFile(b,'index.pck'));
 Promise.all([ok.then(()=>engine.init('index')).then(()=>note('growWasm',WASM[2])),data]).then(()=>note('growVer',VER)).then(()=>engine.start({args:['--main-pack','index.pck'],canvas})).then(()=>{
   music();

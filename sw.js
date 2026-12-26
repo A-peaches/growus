@@ -2,7 +2,7 @@
 // 게임 화면 껍데기(index.html, index.js, 아이콘)만 grow-shell 상자에 넣어 두고, 인터넷이 끊겼을 때만 그것을 보여 준다
 // 손대지 않는 것: 게임 자료 조각(game-*.json, web.html이 grow-parts 상자에 따로 넣는다), 엔진(index.wasm),
 // 새 버전 확인(version.json), 서버(/api/). 이것들은 브라우저가 늘 하던 대로 받는다
-const VER = '0.89 · 12.26 15:56';
+const VER = '0.90 · 12.26 18:22';
 const SHELL = 'grow-shell-' + VER;
 const KEEP = /\/(index\.html|index\.js|index\.audio(\.position)?\.worklet\.js|manifest\.webmanifest|favicon\.png|apple-touch-icon\.png|icon-192\.png|icon-512\.png|maskable-512\.png|title\.png|logo\.png)?$/;
 
