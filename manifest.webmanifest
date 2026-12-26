@@ -1,9 +1,15 @@
 {
+ "id": "./",
  "name": "Grow Us 그로우어스",
  "short_name": "그로우어스",
+ "description": "노을빛 마을에서 농사짓고 이웃과 사는 도트 게임",
  "start_url": "./",
  "scope": "./",
  "display": "fullscreen",
+ "display_override": [
+  "fullscreen",
+  "standalone"
+ ],
  "orientation": "landscape",
  "background_color": "#3c2044",
  "theme_color": "#3c2044",
