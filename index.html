@@ -57,7 +57,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #e07858;outline-offse
 <body>
 <div id="box">
 <canvas id="canvas" tabindex="0">이 브라우저에서는 게임을 열 수 없어요.</canvas>
-<div id="load"><p id="ver">버전 0.100 · 01.02 12:06</p><canvas id="flag" width="640" height="100" role="img" aria-label="Grow Us"></canvas><div id="panel"><p id="msg">농장 문을 여는 중...</p><div id="bar"><i></i></div><button id="again" type="button" hidden>다시 받기</button><button id="go" hidden>화면을 톡 눌러 주세요</button></div></div>
+<div id="load"><p id="ver">버전 0.101 · 01.02 13:42</p><canvas id="flag" width="640" height="100" role="img" aria-label="Grow Us"></canvas><div id="panel"><p id="msg">농장 문을 여는 중...</p><div id="bar"><i></i></div><button id="again" type="button" hidden>다시 받기</button><button id="go" hidden>화면을 톡 눌러 주세요</button></div></div>
 <div id="upd" role="dialog" aria-modal="true" aria-labelledby="updt" hidden><div><p id="updt"></p><small id="upds"></small><button id="get" type="button">다운로드</button></div></div>
 <div id="io" role="dialog" aria-modal="true" aria-labelledby="iot" hidden><div><p id="iot"></p><small id="ios"></small><textarea id="iocode" spellcheck="false" autocomplete="off" aria-label="기록 코드"></textarea><input id="iofile" type="file" accept=".json,.txt,application/json,text/plain" hidden><div class="row" id="ioa"></div><div class="row" id="iob"></div></div></div>
 <div id="ask" hidden><form><label for="word"></label><input id="word" autocomplete="off" enterkeyhint="done"><div><button type="button" id="no">취소</button><button>확인</button></div><div id="keys" hidden></div></form></div>
@@ -191,7 +191,7 @@ logo.onload=()=>{
 // 받은 만큼 막대가 찬다: 엔진(wasm)과 게임 자료 조각을 더해서
 // PARTS: 조각마다 [이름, 풀었을 때 크기, 막대에 쓰는 크기, 실제로 내려받는 크기]. WASM: [크기, 실제로 내려받는 크기, 지문]
 // MUSIC: 배경 음악 조각 (PARTS와 같은 모양). 게임이 시작된 다음 뒤에서 받는다
-const PARTS=[["game-0-e6d2502959ff.json", 112, 165, 63], ["game-0-f895e9327806.json", 1050192, 1400269, 1026223], ["game-0-a7b3cd971b86.json", 1115296, 1487077, 1122676], ["game-0-06c1d3b405a6.json", 1316320, 1755109, 1303152], ["game-0-84ec72cb590d.json", 1125104, 1500153, 1134615], ["game-0-49ecfff9f9ea.json", 1305456, 1740621, 1284587], ["game-0-470dd881aee1.json", 1110304, 1480421, 1101786], ["game-0-e7a3c11f77a9.json", 1150768, 1534373, 1017891], ["game-0-4218981d2134.json", 1066848, 1422477, 1045793], ["game-0-94d4d663b4b9.json", 1062080, 1416121, 1064030], ["game-0-7dbb5a372f61.json", 1052160, 1402893, 941109], ["game-0-01a81f2c8ab3.json", 1068768, 1425037, 947794], ["game-0-cc183029c611.json", 1051072, 1401445, 972396], ["game-0-7afd189303d5.json", 2242416, 2989901, 2203775], ["game-0-e857a40269d9.json", 2097600, 2796813, 1004896], ["game-0-bd54b81a8223.json", 1066672, 1422245, 1072560], ["game-0-1a51a9f43b13.json", 1152432, 1536589, 1157327], ["game-0-ec98a2b7f9d8.json", 593632, 791525, 477758], ["game-0-429e7216c2ab.json", 529076, 705449, 271499]], MUSIC=[["game-0-77e4ff981759.json", 112, 165, 61], ["game-0-6e6e432c2743.json", 1373552, 1831417, 1259333], ["game-0-06d49fd90f90.json", 2988288, 3984397, 2757195], ["game-0-be78eb88e922.json", 1265840, 1687801, 1204375], ["game-0-d52016067c5f.json", 3886384, 5181861, 3562182], ["game-0-7065b1f596df.json", 1575360, 2100493, 1535862], ["game-0-44ae1770c906.json", 4432, 5925, 2718]], WASM=[32012415, 9564619, "ff9a6dd12862"], got={};
+const PARTS=[["game-0-b49b08cba5fe.json", 112, 165, 64], ["game-0-f895e9327806.json", 1050192, 1400269, 1026223], ["game-0-a7b3cd971b86.json", 1115296, 1487077, 1122676], ["game-0-06c1d3b405a6.json", 1316320, 1755109, 1303152], ["game-0-84ec72cb590d.json", 1125104, 1500153, 1134615], ["game-0-49ecfff9f9ea.json", 1305456, 1740621, 1284587], ["game-0-470dd881aee1.json", 1110304, 1480421, 1101786], ["game-0-e7a3c11f77a9.json", 1150768, 1534373, 1017891], ["game-0-4218981d2134.json", 1066848, 1422477, 1045793], ["game-0-94d4d663b4b9.json", 1062080, 1416121, 1064030], ["game-0-7dbb5a372f61.json", 1052160, 1402893, 941109], ["game-0-01a81f2c8ab3.json", 1068768, 1425037, 947794], ["game-0-cc183029c611.json", 1051072, 1401445, 972396], ["game-0-7afd189303d5.json", 2242416, 2989901, 2203775], ["game-0-4969c83b326f.json", 2097680, 2796921, 1005096], ["game-0-247ca60fd21c.json", 1066448, 1421945, 1072214], ["game-0-25dfe848974c.json", 1159920, 1546573, 1164889], ["game-0-befd945d7703.json", 593904, 791885, 477966], ["game-0-09f815bd2c64.json", 529076, 705449, 271487]], MUSIC=[["game-0-77e4ff981759.json", 112, 165, 61], ["game-0-6e6e432c2743.json", 1373552, 1831417, 1259333], ["game-0-06d49fd90f90.json", 2988288, 3984397, 2757195], ["game-0-be78eb88e922.json", 1265840, 1687801, 1204375], ["game-0-d52016067c5f.json", 3886384, 5181861, 3562182], ["game-0-7065b1f596df.json", 1575360, 2100493, 1535862], ["game-0-44ae1770c906.json", 4432, 5925, 2718]], WASM=[32012415, 9564619, "ff9a6dd12862"], got={};
 const size=k=>k==='wasm'?WASM[0]:PARTS[k][2], load=k=>k==='wasm'?WASM[1]:PARTS[k][3], mb=n=>(n/1048576).toFixed(1);
 let need=[], asked=false;                         // 이번에 내려받을 것들. 막대와 숫자는 이것만 센다
 window.growBar=(k,n)=>{
@@ -223,7 +223,7 @@ function say(html,n){
   $('updt').innerHTML=html; $('upds').textContent=(n?'약 '+mb(n)+'MB · ':'')+'Wi-Fi 권장'; $('get').disabled=false; $('get').textContent='다운로드'; $('upd').hidden=false; $('get').focus({preventScroll:true});
   return new Promise(k=>$('get').onclick=()=>{ $('upd').hidden=true; k(); });
 }
-const engine=new Engine({"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":32250160,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,onProgress:a=>growBar('wasm',a)});
+const engine=new Engine({"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":32257776,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,onProgress:a=>growBar('wasm',a)});
 // 게임 자료는 여러 조각으로 나뉘어 있고, 조각마다 json 안에 글자(base64)로 들어 있다
 // 조각마다 크기와 지문을 확인하고, 틀리면 두 번까지 다시 받는다. 모두 맞아야 이어 붙여서 게임에 들어간다
 const kept=[];
@@ -273,7 +273,7 @@ async function sure(){
     }
   }
 }
-const VER='0.100 · 01.02 12:06';
+const VER='0.101 · 01.02 13:42';
 const data=ok.then(sure).then(b=>engine.preloadFile(b,'index.pck'));
 Promise.all([ok.then(()=>engine.init('index')).then(()=>note('growWasm',WASM[2])),data]).then(()=>note('growVer',VER)).then(()=>engine.start({args:['--main-pack','index.pck'],canvas})).then(()=>{
   music();
